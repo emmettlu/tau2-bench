@@ -31,6 +31,7 @@ from tau2.data_model.simulation import (
     Results,
     RunConfig,
     SimulationRun,
+    TerminationReason,
     TextRunConfig,
     UserInfo,
     VoiceRunConfig,
@@ -65,6 +66,31 @@ from tau2.utils.utils import DATA_DIR
 _current_simulation_id: ContextVar[Optional[str]] = ContextVar(
     "_current_simulation_id", default=None
 )
+
+
+def count_infrastructure_errors(results: Results) -> int:
+    """Return the number of simulations that exhausted infrastructure retries."""
+    return sum(
+        simulation.termination_reason == TerminationReason.INFRASTRUCTURE_ERROR
+        for simulation in results.simulations
+    )
+
+
+def _display_completion(results: Results) -> None:
+    infrastructure_errors = count_infrastructure_errors(results)
+    if infrastructure_errors:
+        ConsoleDisplay.console.print(
+            "\n[bold red]Completed simulations with "
+            f"{infrastructure_errors} infrastructure error(s).[/bold red]\n"
+            "Review the failed simulations or resume them with "
+            "[bold blue]--auto-resume[/bold blue]."
+        )
+        return
+
+    ConsoleDisplay.console.print(
+        "\n[bold green]Successfully completed all simulations![/bold green]\n"
+        "To review the simulations, run: [bold blue]tau2 view[/bold blue]"
+    )
 
 
 # =============================================================================
@@ -420,7 +446,10 @@ def run_single_task(
         # Layer 1: Run the simulation
         env_kwargs = _build_env_kwargs(config, task) or None
         simulation = run_simulation(
-            orchestrator, evaluation_type=evaluation_type, env_kwargs=env_kwargs
+            orchestrator,
+            evaluation_type=evaluation_type,
+            env_kwargs=env_kwargs,
+            llm_nl_assertions=config.llm_nl_assertions,
         )
 
         # Side effects
@@ -951,10 +980,7 @@ def run_tasks(
             )
         finally:
             monitor.stop()
-        ConsoleDisplay.console.print(
-            "\n[bold green]Successfully completed all simulations![/bold green]\n"
-            "To review the simulations, run: [bold blue]tau2 view[/bold blue]"
-        )
+        _display_completion(simulation_results)
         return simulation_results
 
     # Pre-register LiveKit plugins on main thread before sim threads spawn
@@ -1040,10 +1066,7 @@ def run_tasks(
         if not shutdown_event.is_set():
             executor.shutdown(wait=True)
 
-    ConsoleDisplay.console.print(
-        "\n[bold green]Successfully completed all simulations![/bold green]\n"
-        "To review the simulations, run: [bold blue]tau2 view[/bold blue]"
-    )
+    _display_completion(simulation_results)
     return simulation_results
 
 

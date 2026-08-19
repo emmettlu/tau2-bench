@@ -100,6 +100,7 @@ Results are saved to `data/simulations/`. Use `tau2 view` to browse them.
 | Document | Description |
 |----------|-------------|
 | [Getting Started](docs/getting-started.md) | Installation, API keys, first run, output structure, configuration |
+| [AgentOS Provider](docs/agentos.md) | Run text agents through direct AgentOS PyO3 inference |
 | [CLI Reference](docs/cli-reference.md) | All `tau2` commands and options |
 
 ### Core Concepts

@@ -376,6 +376,11 @@ def generate(
     Returns: A tuple containing the message and the cost.
     """
     validate_message_history(messages)
+    if model == "agentos":
+        from tau2.utils.agentos_llm import generate_agentos
+
+        return generate_agentos(messages, tools)
+
     if kwargs.get("num_retries") is None:
         kwargs["num_retries"] = DEFAULT_MAX_RETRIES
 
