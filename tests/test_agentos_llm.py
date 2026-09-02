@@ -32,11 +32,8 @@ def lookup_order(order_id: str) -> dict[str, str]:
 def native_bootstrap() -> bytes:
     return json.dumps(
         {
-            "abiVersion": "agentos.native.v1",
-            "backend": "fake",
-            "model": "fake",
+            "abiVersion": "agentos.native.v2",
             "maxOutputTokensPerTurn": 4096,
-            "maxContextBytes": 256 * 1024,
         }
     ).encode()
 

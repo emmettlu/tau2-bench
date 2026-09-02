@@ -10,6 +10,12 @@ from collections.abc import Sequence
 from functools import cache
 from typing import Any
 
+from agentos_runtime.contracts import (
+    CHAT_PROTOCOL_VERSION,
+    build_chat_request,
+    direct_inference_output_limit,
+    json_bytes,
+)
 from agentos_runtime.prompt import AGENT_RESPONSE_POLICY
 
 from tau2.data_model.message import (
@@ -23,11 +29,8 @@ from tau2.data_model.message import (
 from tau2.environment.tool import Tool
 
 TAU_RESULT_VERSION = "tau2.agentos.result.v1"
-CHAT_PROTOCOL_VERSION = "agentos.chat.v1"
-NATIVE_ABI_VERSION = "agentos.native.v1"
 DEFAULT_TIMEOUT_SECONDS = 300.0
 MAX_DIAGNOSTIC_BYTES = 4096
-CONTEXT_REQUEST_OVERHEAD_BYTES = 4096
 AGENT_RESPONSE_CALL_NAMES = frozenset(
     {"agent_response", "agent_gt_response", "agent_solo_response"}
 )
@@ -76,18 +79,7 @@ def generate_agentos(
     try:
         client = _native_client()
         bootstrap = _decode_object(client.bootstrap_json(), "AgentOS native bootstrap")
-        if bootstrap.get("abiVersion") != NATIVE_ABI_VERSION:
-            raise AgentOSProviderError(
-                "AgentOS native inference uses an unsupported ABI version"
-            )
-        max_output_tokens = _positive_int(
-            bootstrap.get("maxOutputTokensPerTurn"),
-            "AgentOS native max output token budget",
-        )
-        max_context_bytes = _positive_int(
-            bootstrap.get("maxContextBytes"),
-            "AgentOS native context budget",
-        )
+        max_output_tokens = direct_inference_output_limit(bootstrap)
         policy_parts = [
             policy,
             AGENT_RESPONSE_POLICY,
@@ -99,28 +91,14 @@ def generate_agentos(
             },
             *conversation_payload,
         ]
-        request = {
-            "protocol_version": CHAT_PROTOCOL_VERSION,
-            "messages": messages_payload,
-            "tools": tool_payload,
-            "max_output_tokens": max_output_tokens,
-            "tool_choice": "auto" if tool_payload else "none",
-            "parallel_tool_calls": bool(tool_payload),
-            "metadata": {"request_kind": "tau3_eval"},
-        }
-        encoded_request = json.dumps(
-            request,
-            ensure_ascii=False,
-            separators=(",", ":"),
-        ).encode()
-        context_bytes = len(encoded_request) + CONTEXT_REQUEST_OVERHEAD_BYTES
-        if context_bytes > max_context_bytes:
-            raise AgentOSProviderError(
-                f"AgentOS eval context requires {context_bytes} bytes but the limit "
-                f"is {max_context_bytes}"
-            )
+        request = build_chat_request(
+            messages_payload,
+            tool_payload,
+            max_output_tokens,
+            "tau3_eval",
+        )
         payload = client.chat_json(
-            encoded_request,
+            json_bytes(request),
             timeout_ms,
         )
     except AgentOSProviderError:
@@ -155,12 +133,6 @@ def _decode_object(payload: Any, description: str) -> dict[str, Any]:
         raise AgentOSProviderError(f"{description} returned invalid JSON") from error
     if not isinstance(value, dict):
         raise AgentOSProviderError(f"{description} returned a non-object JSON value")
-    return value
-
-
-def _positive_int(value: Any, description: str) -> int:
-    if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-        raise AgentOSProviderError(f"{description} is invalid")
     return value
 
 
