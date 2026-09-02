@@ -71,6 +71,7 @@ def test_agentos_text_turn_sends_policy_history_and_tools(native_client) -> None
             UserMessage.text("Find order 42"),
         ],
         tools=[Tool(lookup_order)],
+        call_name="agent_response",
     )
 
     assert isinstance(message, AssistantMessage)
@@ -80,10 +81,30 @@ def test_agentos_text_turn_sends_policy_history_and_tools(native_client) -> None
     assert request["protocol_version"] == "agentos.chat.v1"
     assert request["messages"][0]["role"] == "system"
     assert "Follow the policy." in request["messages"][0]["content"]
+    assert "every distinct user request" in request["messages"][0]["content"]
+    assert "overall available count" in request["messages"][0]["content"]
+    assert "matching filtered available count" in request["messages"][0]["content"]
     assert request["messages"][1] == {"role": "user", "content": "Find order 42"}
     assert request["tools"][0]["name"] == "lookup_order"
     assert request["tools"][0]["mutates_home"] is False
     assert chat.call_args.args[1] == 300_000
+
+
+@patch("tau2.utils.agentos_llm._native_client")
+def test_agentos_non_agent_turn_is_rejected(
+    native_client,
+) -> None:
+    with pytest.raises(AgentOSProviderError, match="evaluated agent response"):
+        generate(
+            "agentos",
+            [
+                SystemMessage(role="system", content="Grade the conversation."),
+                UserMessage.text("Conversation transcript"),
+            ],
+            call_name="nl_assertions_eval",
+        )
+
+    native_client.assert_not_called()
 
 
 @patch("tau2.utils.agentos_llm._native_client")
@@ -108,7 +129,9 @@ def test_agentos_tool_call_keeps_complete_history(native_client) -> None:
     ]
     tool = Tool(lookup_order)
 
-    tool_call_message = generate("agentos", history, tools=[tool])
+    tool_call_message = generate(
+        "agentos", history, tools=[tool], call_name="agent_response"
+    )
     assert isinstance(tool_call_message, AssistantMessage)
     assert tool_call_message.tool_calls is not None
     final_message = generate(
@@ -123,6 +146,7 @@ def test_agentos_tool_call_keeps_complete_history(native_client) -> None:
             ),
         ],
         tools=[tool],
+        call_name="agent_response",
     )
 
     assert isinstance(final_message, AssistantMessage)
@@ -151,4 +175,5 @@ def test_agentos_native_failure_is_provider_error(native_client) -> None:
                 SystemMessage(role="system", content="Follow the policy."),
                 UserMessage.text("Hello"),
             ],
+            call_name="agent_response",
         )

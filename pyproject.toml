@@ -33,7 +33,6 @@ dependencies = [
     "requests>=2.31.0",
     "numpy>=1.24.0",
     "httpx>=0.24.0",
-    "audioop-lts>=0.2.2; python_version >= '3.13'",
 ]
 
 [project.optional-dependencies]
@@ -65,7 +64,6 @@ gym = [
 ]
 dev = [
     "pytest>=8.3.5",
-    "pytest-asyncio>=0.25.0",
     "pytest-xdist>=3.5.0",
     "ruff>=0.9.1",
     "pre-commit>=4.0.0",
@@ -88,7 +86,6 @@ tau2 = "tau2.cli:main"
 
 [tool.pytest.ini_options]
 filterwarnings = [
-    "ignore:'audioop' is deprecated and slated for removal in Python 3.13:DeprecationWarning:",
     "ignore::DeprecationWarning:litellm.*:",
     "ignore:Pydantic serializer warnings:UserWarning:pydantic.*:",
 ]

@@ -10,7 +10,6 @@ from tau2.config import (
     DEFAULT_LLM_AGENT,
     DEFAULT_LLM_EVAL_USER_SIMULATOR,
     DEFAULT_LLM_LOG_MODE,
-    DEFAULT_LLM_NL_ASSERTIONS,
     DEFAULT_LLM_TEMPERATURE_AGENT,
     DEFAULT_LLM_TEMPERATURE_USER,
     DEFAULT_LLM_USER,
@@ -42,13 +41,7 @@ from tau2.data_model.simulation import (
 )
 from tau2.domains.banking_knowledge.retrieval import get_all_variant_names
 from tau2.run import get_options, run_domain
-from tau2.runner.batch import count_infrastructure_errors
 from tau2.runner.work import parse_provider_limits
-
-
-def _fail_on_infrastructure_errors(results) -> None:
-    if count_infrastructure_errors(results):
-        raise SystemExit(1)
 
 
 def get_all_retrieval_config_names():
@@ -108,15 +101,6 @@ def add_run_args(parser):
         type=json.loads,
         default={"temperature": DEFAULT_LLM_TEMPERATURE_USER},
         help=f"The arguments to pass to the LLM for the user. Default is '{{\"temperature\": {DEFAULT_LLM_TEMPERATURE_USER}}}'.",
-    )
-    parser.add_argument(
-        "--nl-assertions-llm",
-        type=str,
-        default=DEFAULT_LLM_NL_ASSERTIONS,
-        help=(
-            "The LLM to use for natural-language assertion evaluation. "
-            f"Default is {DEFAULT_LLM_NL_ASSERTIONS}."
-        ),
     )
     parser.add_argument(
         "--task-set-name",
@@ -676,7 +660,6 @@ def main():
             num_tasks=args.num_tasks,
             llm_user=args.user_llm,
             llm_args_user=args.user_llm_args,
-            llm_nl_assertions=args.nl_assertions_llm,
             num_trials=args.num_trials,
             max_errors=args.max_errors,
             timeout=args.timeout,
@@ -717,9 +700,7 @@ def main():
                 enforce_communication_protocol=args.enforce_communication_protocol,
             )
 
-        results = run_domain(config)
-        _fail_on_infrastructure_errors(results)
-        return results
+        return run_domain(config)
 
     run_parser.set_defaults(func=run_command)
 

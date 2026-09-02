@@ -10,7 +10,7 @@ from tau2.data_model.message import Message, SystemMessage, Tick, UserMessage
 from tau2.data_model.simulation import NLAssertionCheck, RewardInfo
 from tau2.data_model.tasks import RewardType, Task
 from tau2.evaluator.evaluator_base import EvaluatorBase
-from tau2.utils.llm_utils import extract_json_from_llm_response, generate
+from tau2.utils.llm_utils import generate
 
 
 class NLAssertionsEvaluator(EvaluatorBase[Message]):
@@ -23,7 +23,6 @@ class NLAssertionsEvaluator(EvaluatorBase[Message]):
         cls,
         task: Task,
         full_trajectory: list[Message],
-        llm: str = DEFAULT_LLM_NL_ASSERTIONS,
     ) -> RewardInfo:
         """
         Calculate the reward for the simulation by using an LLM to evaluate whether the trajectory adheres to all the natural-language assertions
@@ -45,7 +44,7 @@ class NLAssertionsEvaluator(EvaluatorBase[Message]):
             )
 
         nl_assertions_checks = cls.evaluate_nl_assertions(
-            full_trajectory, nl_assertions, llm=llm
+            full_trajectory, nl_assertions
         )
 
         # Calculate reward: 1 if all expectations are met, 0 otherwise
@@ -63,7 +62,6 @@ class NLAssertionsEvaluator(EvaluatorBase[Message]):
         cls,
         trajectory: list[Message],
         nl_assertions: list[str],
-        llm: str = DEFAULT_LLM_NL_ASSERTIONS,
     ) -> list[NLAssertionCheck]:
         """
         Evaluate whether the trajectory meets each expected outcome.
@@ -121,14 +119,12 @@ class NLAssertionsEvaluator(EvaluatorBase[Message]):
         ]
 
         assistant_message = generate(
-            model=llm,
+            model=DEFAULT_LLM_NL_ASSERTIONS,
             messages=messages,
             call_name="nl_assertions_eval",
             **DEFAULT_LLM_NL_ASSERTIONS_ARGS,
         )
-        result_data = json.loads(
-            extract_json_from_llm_response(assistant_message.content)
-        )
+        result_data = json.loads(assistant_message.content)
         return [
             NLAssertionCheck(
                 nl_assertion=result["expectedOutcome"],
@@ -197,7 +193,6 @@ class FullDuplexNLAssertionsEvaluator(EvaluatorBase[Tick]):
         cls,
         task: Task,
         full_trajectory: list[Tick],
-        llm: str = DEFAULT_LLM_NL_ASSERTIONS,
     ) -> RewardInfo:
         """
         Calculate the reward for the simulation by using an LLM to evaluate whether
@@ -222,9 +217,7 @@ class FullDuplexNLAssertionsEvaluator(EvaluatorBase[Tick]):
         # Convert ticks to linearized message history
         messages = cls.ticks_to_message_history(full_trajectory)
 
-        nl_assertions_checks = cls.evaluate_nl_assertions(
-            messages, nl_assertions, llm=llm
-        )
+        nl_assertions_checks = cls.evaluate_nl_assertions(messages, nl_assertions)
 
         # Calculate reward: 1 if all expectations are met, 0 otherwise
         all_expectations_met = all(result.met for result in nl_assertions_checks)
@@ -241,13 +234,10 @@ class FullDuplexNLAssertionsEvaluator(EvaluatorBase[Tick]):
         cls,
         trajectory: list[Message],
         nl_assertions: list[str],
-        llm: str = DEFAULT_LLM_NL_ASSERTIONS,
     ) -> list[NLAssertionCheck]:
         """
         Evaluate whether the trajectory meets each expected outcome.
 
         Delegates to NLAssertionsEvaluator.evaluate_nl_assertions.
         """
-        return NLAssertionsEvaluator.evaluate_nl_assertions(
-            trajectory, nl_assertions, llm=llm
-        )
+        return NLAssertionsEvaluator.evaluate_nl_assertions(trajectory, nl_assertions)

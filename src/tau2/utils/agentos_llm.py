@@ -10,6 +10,8 @@ from collections.abc import Sequence
 from functools import cache
 from typing import Any
 
+from agentos_runtime.prompt import TASK_COMPLETENESS_POLICY
+
 from tau2.data_model.message import (
     AssistantMessage,
     Message,
@@ -30,6 +32,9 @@ OPTIONAL_TOOL_ARGUMENT_POLICY = (
     "Only include optional tool arguments explicitly supplied by the user or "
     "required by policy. Never infer them."
 )
+AGENT_RESPONSE_CALL_NAMES = frozenset(
+    {"agent_response", "agent_gt_response", "agent_solo_response"}
+)
 
 
 class AgentOSProviderError(RuntimeError):
@@ -40,9 +45,15 @@ def generate_agentos(
     messages: Sequence[Message],
     tools: Sequence[Tool] | None = None,
     *,
+    call_name: str | None = None,
     timeout_seconds: float | None = None,
 ) -> AssistantMessage:
     """Generate one stateless text turn through the native AgentOS client."""
+
+    if call_name not in AGENT_RESPONSE_CALL_NAMES:
+        raise AgentOSProviderError(
+            "AgentOS is only supported for evaluated agent response calls"
+        )
 
     system_messages = [
         message.content
@@ -81,10 +92,15 @@ def generate_agentos(
             bootstrap.get("maxContextBytes"),
             "AgentOS native context budget",
         )
+        policy_parts = [
+            policy,
+            OPTIONAL_TOOL_ARGUMENT_POLICY,
+            TASK_COMPLETENESS_POLICY,
+        ]
         messages_payload = [
             {
                 "role": "system",
-                "content": f"{policy}\n\n{OPTIONAL_TOOL_ARGUMENT_POLICY}",
+                "content": "\n\n".join(policy_parts),
             },
             *conversation_payload,
         ]

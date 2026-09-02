@@ -1,7 +1,6 @@
 from enum import Enum
 from typing import Optional
 
-from tau2.config import DEFAULT_LLM_NL_ASSERTIONS
 from tau2.data_model.simulation import RewardInfo, SimulationRun, TerminationReason
 from tau2.data_model.tasks import RewardType, Task
 from tau2.environment.toolkit import ToolType, get_tool_types
@@ -95,7 +94,6 @@ def evaluate_simulation(
     mode: CommunicationMode = CommunicationMode.HALF_DUPLEX,
     env_kwargs: dict = None,
     strict_replay: bool = True,
-    llm_nl_assertions: str = DEFAULT_LLM_NL_ASSERTIONS,
 ) -> RewardInfo:
     """
     Evaluate the simulation based on the evaluation type.
@@ -114,7 +112,6 @@ def evaluate_simulation(
               Live evaluation keeps the default (True); trajectory re-grading
               passes False so recorded outputs that cosmetically predate
               current tool code do not abort the replay.
-        llm_nl_assertions: Model used to evaluate natural-language assertions.
 
     Returns:
         RewardInfo with the evaluation results.
@@ -184,7 +181,6 @@ def evaluate_simulation(
         reward_info = NLEvaluator.calculate_reward(
             task=task,
             full_trajectory=trajectory,
-            llm=llm_nl_assertions,
         )
     elif evaluation_type == EvaluationType.COMMUNICATE:
         reward_info = CommEvaluator.calculate_reward(
@@ -221,7 +217,6 @@ def evaluate_simulation(
             nl_reward_info = NLEvaluator.calculate_reward(
                 task=task,
                 full_trajectory=trajectory,
-                llm=llm_nl_assertions,
             )
 
         ## Combine all the rewards.
@@ -303,7 +298,6 @@ def evaluate_simulation(
             nl_reward_info = NLEvaluator.calculate_reward(
                 task=task,
                 full_trajectory=trajectory,
-                llm=llm_nl_assertions,
             )
 
         # Combine all rewards regardless of the task's reward_basis

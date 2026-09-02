@@ -26,7 +26,6 @@ from tau2.config import (
     DEFAULT_LLM_ARGS_AGENT,
     DEFAULT_LLM_ARGS_USER,
     DEFAULT_LLM_EVAL_USER_SIMULATOR,
-    DEFAULT_LLM_NL_ASSERTIONS,
     DEFAULT_LLM_USER,
     DEFAULT_LOG_LEVEL,
     DEFAULT_MAX_CONCURRENCY,
@@ -323,15 +322,6 @@ class BaseRunConfig(BaseModel):
         Field(
             description="The arguments to pass to the LLM for the user simulator",
             default_factory=lambda: deepcopy(DEFAULT_LLM_ARGS_USER),
-        ),
-    ]
-
-    # ---- Evaluation ----
-    llm_nl_assertions: Annotated[
-        str,
-        Field(
-            description="The model to use for natural-language assertion evaluation",
-            default=DEFAULT_LLM_NL_ASSERTIONS,
         ),
     ]
 

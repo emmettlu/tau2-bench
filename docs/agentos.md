@@ -1,9 +1,9 @@
 # AgentOS text provider
 
-The `agentos` model routes ordinary tau2 text LLM calls directly through the
+The `agentos` model routes evaluated-agent response calls directly through the
 PyO3 `NativeInferenceClient` and the shared `agentos.chat.v1` contract. Tau2
-owns prompt policy, conversation validation, response interpretation, external
-tool execution, task state and evaluation state.
+owns conversation validation, response interpretation, external tool execution,
+task state and evaluation state. AgentOS owns its agent-specific policy.
 
 ## Requirements
 
@@ -37,20 +37,19 @@ The provider ignores LiteLLM-specific generation arguments such as
 AgentOS returns external tool calls without executing them, and tau2 executes
 those calls against its task environment.
 
-## Runtime smoke test
+## Integration smoke test
 
-For an end-to-end AgentOS runtime test, the same provider can drive the agent,
-user simulator, and natural-language assertion judge:
+Use one task for a quick integration check. The user simulator and natural-language
+assertion judge still use upstream tau2's independently configured models:
 
 ```bash
 uv run tau2 run \
   --domain retail \
   --agent-llm agentos \
-  --user-llm agentos \
-  --nl-assertions-llm agentos \
+  --user-llm gpt-4.1-2025-04-14 \
   --num-tasks 1 \
   --save-to agentos-runtime-smoke
 ```
 
-This mode tests integration reliability. Its score is not directly comparable
-with benchmark runs that use an independent user simulator and judge.
+The AgentOS provider rejects user simulator and judge calls, keeping the benchmark
+roles separated.

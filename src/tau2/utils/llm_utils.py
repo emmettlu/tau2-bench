@@ -379,7 +379,7 @@ def generate(
     if model == "agentos":
         from tau2.utils.agentos_llm import generate_agentos
 
-        return generate_agentos(messages, tools)
+        return generate_agentos(messages, tools, call_name=call_name)
 
     if kwargs.get("num_retries") is None:
         kwargs["num_retries"] = DEFAULT_MAX_RETRIES

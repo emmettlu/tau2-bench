@@ -9,7 +9,6 @@ from typing import Optional, Union
 
 from loguru import logger
 
-from tau2.config import DEFAULT_LLM_NL_ASSERTIONS
 from tau2.data_model.simulation import SimulationRun
 from tau2.evaluator.evaluator import EvaluationType, evaluate_simulation
 from tau2.orchestrator.full_duplex_orchestrator import FullDuplexOrchestrator
@@ -22,7 +21,6 @@ def run_simulation(
     *,
     evaluation_type: EvaluationType = EvaluationType.ALL,
     env_kwargs: Optional[dict] = None,
-    llm_nl_assertions: str = DEFAULT_LLM_NL_ASSERTIONS,
 ) -> SimulationRun:
     """Run a simulation and evaluate the result.
 
@@ -40,7 +38,6 @@ def run_simulation(
         evaluation_type: The type of evaluation to perform. Defaults to ALL.
         env_kwargs: Additional kwargs passed to the evaluator's environment
             constructor (e.g., retrieval_variant for banking_knowledge).
-        llm_nl_assertions: Model used to evaluate natural-language assertions.
 
     Returns:
         SimulationRun with reward_info attached.
@@ -84,7 +81,6 @@ def run_simulation(
         domain=domain,
         mode=mode,
         env_kwargs=env_kwargs,
-        llm_nl_assertions=llm_nl_assertions,
     )
     simulation.reward_info = reward_info
 
