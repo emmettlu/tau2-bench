@@ -82,8 +82,9 @@ def test_agentos_text_turn_sends_policy_history_and_tools(native_client) -> None
     assert request["messages"][0]["role"] == "system"
     assert "Follow the policy." in request["messages"][0]["content"]
     assert "every distinct user request" in request["messages"][0]["content"]
-    assert "overall available count" in request["messages"][0]["content"]
-    assert "matching filtered available count" in request["messages"][0]["content"]
+    assert "different scopes" in request["messages"][0]["content"]
+    assert "optional tool arguments" in request["messages"][0]["content"]
+    assert "catalog" not in request["messages"][0]["content"]
     assert request["messages"][1] == {"role": "user", "content": "Find order 42"}
     assert request["tools"][0]["name"] == "lookup_order"
     assert request["tools"][0]["mutates_home"] is False

@@ -4,6 +4,8 @@ The `agentos` model routes evaluated-agent response calls directly through the
 PyO3 `NativeInferenceClient` and the shared `agentos.chat.v1` contract. Tau2
 owns conversation validation, response interpretation, external tool execution,
 task state and evaluation state. AgentOS owns its agent-specific policy.
+The shared response policy is domain-neutral and does not encode benchmark
+tasks or expected answers.
 
 ## Requirements
 

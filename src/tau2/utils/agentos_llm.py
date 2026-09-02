@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from functools import cache
 from typing import Any
 
-from agentos_runtime.prompt import TASK_COMPLETENESS_POLICY
+from agentos_runtime.prompt import AGENT_RESPONSE_POLICY
 
 from tau2.data_model.message import (
     AssistantMessage,
@@ -28,10 +28,6 @@ NATIVE_ABI_VERSION = "agentos.native.v1"
 DEFAULT_TIMEOUT_SECONDS = 300.0
 MAX_DIAGNOSTIC_BYTES = 4096
 CONTEXT_REQUEST_OVERHEAD_BYTES = 4096
-OPTIONAL_TOOL_ARGUMENT_POLICY = (
-    "Only include optional tool arguments explicitly supplied by the user or "
-    "required by policy. Never infer them."
-)
 AGENT_RESPONSE_CALL_NAMES = frozenset(
     {"agent_response", "agent_gt_response", "agent_solo_response"}
 )
@@ -94,8 +90,7 @@ def generate_agentos(
         )
         policy_parts = [
             policy,
-            OPTIONAL_TOOL_ARGUMENT_POLICY,
-            TASK_COMPLETENESS_POLICY,
+            AGENT_RESPONSE_POLICY,
         ]
         messages_payload = [
             {
