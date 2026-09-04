@@ -176,7 +176,7 @@ def _tool_payload(tool: Tool) -> dict[str, Any]:
         "input_schema": parameters,
         "strict": False,
         "concurrency": "exclusive",
-        "mutates_home": False,
+        "mutates_workspace": False,
     }
 
 
