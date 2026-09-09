@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
+from agentos_runtime.contracts import CHAT_PROTOCOL_VERSION, NATIVE_ABI_VERSION
 from tau2.data_model.message import (
     AssistantMessage,
     SystemMessage,
@@ -32,7 +33,7 @@ def lookup_order(order_id: str) -> dict[str, str]:
 def native_bootstrap() -> bytes:
     return json.dumps(
         {
-            "abiVersion": "agentos.native.v3",
+            "abiVersion": NATIVE_ABI_VERSION,
             "maxOutputTokensPerTurn": 4096,
         }
     ).encode()
@@ -41,7 +42,7 @@ def native_bootstrap() -> bytes:
 def chat_response(content: str = "", *, tool_calls: list[dict] | None = None) -> bytes:
     return json.dumps(
         {
-            "protocol_version": "agentos.chat.v2",
+            "protocol_version": CHAT_PROTOCOL_VERSION,
             "content": content,
             "tool_calls": tool_calls or [],
             "stop_reason": "end_turn",
@@ -75,7 +76,7 @@ def test_agentos_text_turn_sends_policy_history_and_tools(native_client) -> None
     assert message.content == "Done"
     assert message.usage == {"prompt_tokens": 10, "completion_tokens": 2}
     request = json.loads(chat.call_args.args[0])
-    assert request["protocol_version"] == "agentos.chat.v2"
+    assert request["protocol_version"] == CHAT_PROTOCOL_VERSION
     assert request["messages"][0]["role"] == "system"
     assert "Follow the policy." in request["messages"][0]["content"]
     assert "every distinct user request" in request["messages"][0]["content"]
