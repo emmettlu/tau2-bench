@@ -16,7 +16,7 @@ Use a non-default CLI path or timeout when needed:
 
 ```bash
 export TAU2_AGENTOS_BIN=/usr/bin/agentos
-export TAU2_AGENTOS_CONFIG="$HOME/.config/agentos/agentos.toml"
+export TAU2_AGENTOS_CONFIG="$HOME/.config/agentos/config.toml"
 export TAU2_AGENTOS_TIMEOUT_SECONDS=300
 ```
 
