@@ -121,7 +121,7 @@ def generate_agentos(
 
 @cache
 def _native_client() -> Any:
-    from agentos_runtime._agentos_native import NativeInferenceClient
+    from agentos_sdk._agentos_native import NativeInferenceClient
 
     return NativeInferenceClient(os.environ.get("TAU2_AGENTOS_CONFIG"))
 
